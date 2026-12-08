@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="171.885" height="151" viewBox="0 0 171.885 151" fill="none" xmlns="http://www.w3.org/2000/svg">
+<mask id="stroke0_0_172" fill="white">
+<path d="M170.537 70.4863C172.334 73.5872 172.334 77.4128 170.537 80.5137L132.582 146.014C130.793 149.1 127.496 151 123.929 151H47.9553C44.3883 151 41.0914 149.1 39.303 146.014L1.3477 80.5137C-0.449233 77.4128 -0.449233 73.5872 1.3477 70.4863L39.303 4.98625C41.0914 1.89999 44.3883 0 47.9553 0H123.929C127.496 0 130.793 1.89999 132.582 4.98625L170.537 70.4863Z"/>
+</mask>
+<path id="Polygon 18" d="M123.929 0H47.9553C44.3883 0 41.0914 1.89999 39.303 4.98625L1.3477 70.4863C-0.449233 73.5872 -0.449233 77.4128 1.3477 80.5138L39.303 146.014C41.0914 149.1 44.3883 151 47.9553 151H123.929C127.496 151 130.793 149.1 132.582 146.014L170.537 80.5138C172.334 77.4128 172.334 73.5872 170.537 70.4863L132.582 4.98625C130.793 1.89999 127.496 0 123.929 0Z" stroke-width="2" stroke="url(#paint0_linear_0_172)" mask="url(#stroke0_0_172)"/>
+<defs>
+<linearGradient id="paint0_linear_0_172" x1="-1.55762" y1="0" x2="173.442" y2="151" gradientUnits="userSpaceOnUse">
+<stop stop-color="white" stop-opacity="0.12"/>
+<stop offset="1" stop-color="white" stop-opacity="0"/>
+</linearGradient>
+</defs>
+</svg>

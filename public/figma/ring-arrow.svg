@@ -1,0 +1,31 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="25.1327" height="23.3577" viewBox="0 0 25.1327 23.3577" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<foreignObject x="-10" y="-10" width="45.1327" height="43.3577"><div xmlns="http://www.w3.org/1999/xhtml" style="backdrop-filter:blur(5px);clip-path:url(#bgblur_0_0_4_clip_path);height:100%;width:100%"></div></foreignObject><g id="Arrow" filter="url(#filter0_i_0_4)" data-figma-bg-blur-radius="10">
+<use xlink:href="#stroke0_0_4" fill="url(#paint0_radial_0_4)" fill-opacity="0.5"/>
+<mask id="stroke1_0_4" maskUnits="userSpaceOnUse" x="-0.00548029" y="4.76837e-07" width="26" height="24" fill="black">
+<rect fill="white" x="-0.00548029" y="4.76837e-07" width="26" height="24"/>
+<use xlink:href="#stroke0_0_4"/>
+</mask>
+<mask id="stroke2_0_4">
+<path d="M6.00895 22.3577H19.1237C22.9727 22.3577 25.3784 18.1911 23.4539 14.8577L16.8965 3.5C14.972 0.166667 10.1607 0.166666 8.23622 3.5L1.67882 14.8577C-0.245676 18.1911 2.15995 22.3577 6.00895 22.3577Z" stroke-width="2" stroke="white" mask="url(#stroke1_0_4)"/>
+</mask>
+<g clip-path="url(#paint1_angular_0_4_clip_path)" data-figma-skip-parse="true" mask="url(#stroke2_0_4)"><g transform="matrix(0 0.0175718 -0.0175718 0 12.5663 13.5718)"><foreignObject x="-1056.91" y="-1056.91" width="2113.82" height="2113.82"><div xmlns="http://www.w3.org/1999/xhtml" style="background:conic-gradient(from 90deg,rgba(94, 136, 154, 0.0211) 0deg,rgba(255, 255, 255, 1) 116.079deg,rgba(116, 161, 181, 0.05) 178.342deg,rgba(132, 197, 225, 1) 251.476deg,rgba(23, 185, 255, 0) 356.993deg,rgba(91, 133, 152, 0) 357.494deg,rgba(94, 136, 154, 0.0211) 360deg);height:100%;width:100%;opacity:0.6"></div></foreignObject></g></g><path d="M6.00895 22.3577H19.1237C22.9727 22.3577 25.3784 18.1911 23.4539 14.8577L16.8965 3.5C14.972 0.166667 10.1607 0.166666 8.23622 3.5L1.67882 14.8577C-0.245676 18.1911 2.15995 22.3577 6.00895 22.3577Z" stroke-width="2" stroke="black" stroke-opacity="0" data-figma-gradient-stroke="{&#34;type&#34;:&#34;GRADIENT_ANGULAR&#34;,&#34;stops&#34;:[{&#34;color&#34;:{&#34;r&#34;:1.0,&#34;g&#34;:1.0,&#34;b&#34;:1.0,&#34;a&#34;:1.0},&#34;position&#34;:0.32244092226028442},{&#34;color&#34;:{&#34;r&#34;:0.45560798048973083,&#34;g&#34;:0.63501220941543579,&#34;b&#34;:0.71253257989883423,&#34;a&#34;:0.050000000745058060},&#34;position&#34;:0.49539461731910706},{&#34;color&#34;:{&#34;r&#34;:0.51859039068222046,&#34;g&#34;:0.77265655994415283,&#34;b&#34;:0.88243812322616577,&#34;a&#34;:1.0},&#34;position&#34;:0.69854563474655151},{&#34;color&#34;:{&#34;r&#34;:0.090196080505847931,&#34;g&#34;:0.72549021244049072,&#34;b&#34;:1.0,&#34;a&#34;:0.0},&#34;position&#34;:0.99164754152297974},{&#34;color&#34;:{&#34;r&#34;:0.35846620798110962,&#34;g&#34;:0.52519136667251587,&#34;b&#34;:0.59723305702209473,&#34;a&#34;:0.0},&#34;position&#34;:0.99303787946701050}],&#34;transform&#34;:{&#34;m00&#34;:2.1519280718392550e-15,&#34;m01&#34;:-35.143650054931641,&#34;m02&#34;:30.138170242309570,&#34;m10&#34;:35.143650054931641,&#34;m11&#34;:2.1519280718392550e-15,&#34;m12&#34;:-3.9999995231628418},&#34;opacity&#34;:0.60000002384185791,&#34;blendMode&#34;:&#34;NORMAL&#34;,&#34;stopsVar&#34;:[],&#34;visible&#34;:true}" mask="url(#stroke1_0_4)"/>
+</g>
+<defs>
+<filter id="filter0_i_0_4" x="-10" y="-10" width="45.1327" height="43.3577" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="10"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.497041 0 0 0 0 0.638518 0 0 0 0 0.740967 0 0 0 0.52 0"/>
+<feBlend mode="normal" in2="shape" result="effect1_innerShadow_0_4"/>
+</filter>
+<clipPath id="bgblur_0_0_4_clip_path" transform="translate(10 10)"><path d="M8.23622 3.5C10.1607 0.166666 14.972 0.166667 16.8965 3.5L23.4539 14.8577C25.3784 18.1911 22.9727 22.3577 19.1237 22.3577H6.00895C2.15995 22.3577 -0.245676 18.1911 1.67882 14.8577L8.23622 3.5Z"/>
+</clipPath><clipPath id="paint1_angular_0_4_clip_path"><rect x="-4" y="-4" width="33.1327" height="31.3577"/></clipPath><radialGradient id="paint0_radial_0_4" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(12.6013 13.5718) rotate(90) scale(21.8672 10.8393)">
+<stop stop-color="#2E335A"/>
+<stop offset="1" stop-color="#1C1B33" stop-opacity="0.2"/>
+</radialGradient>
+<path id="stroke0_0_4" d="M8.23622 3.5C10.1607 0.166666 14.972 0.166667 16.8965 3.5L23.4539 14.8577C25.3784 18.1911 22.9727 22.3577 19.1237 22.3577H6.00895C2.15995 22.3577 -0.245676 18.1911 1.67882 14.8577L8.23622 3.5Z"/>
+</defs>
+</svg>

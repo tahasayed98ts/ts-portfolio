@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Media Circles Play Circles" clip-path="url(#clip0_0_2417)">
+<path id="Vector" d="M11 6C11 8.76142 8.76142 11 6 11C3.23858 11 1 8.76142 1 6C1 3.23858 3.23858 1 6 1C8.76142 1 11 3.23858 11 6Z" stroke-width="1.125" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+<mask id="stroke0_0_2417" fill="white">
+<path d="M5.375 5V6V7L6.25 6.5L7.125 6L6.25 5.5L5.375 5Z"/>
+</mask>
+<path id="Vector_2" d="M5.375 5V6V7L6.25 6.5L7.125 6L6.25 5.5L5.375 5Z" stroke-width="2.25" stroke="white" mask="url(#stroke0_0_2417)"/>
+<path id="Vector_3" d="M9 6C9 7.65685 7.65685 9 6 9C4.34315 9 3 7.65685 3 6C3 4.34315 4.34315 3 6 3C7.65685 3 9 4.34315 9 6Z" stroke-width="1.125" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+</g>
+<defs>
+<clipPath id="clip0_0_2417">
+<rect width="12" height="12" fill="white"/>
+</clipPath>
+</defs>
+</svg>

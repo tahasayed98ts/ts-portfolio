@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens.
+ * Values come from the Figma variables of the reference design
+ * (Foreground/*, Container/*, Foundation/*, Shadow-Blur/*).
+ */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Foreground */
+  --color-fg: #ffffff;
+  --color-fg-secondary: rgb(255 255 255 / 0.7);
+  --color-fg-tertiary: rgb(255 255 255 / 0.5);
+
+  /* Containers */
+  --color-container: rgb(0 0 0 / 0.6);
+  --color-container-secondary: rgb(0 0 0 / 0.1);
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-surface: rgb(5 5 5 / 0.9);
+
+  /* Accents */
+  --color-accent: #3395ff;
+  --color-accent-strong: #2670e9;
+  --color-brand-indigo: #7978de;
+  --color-brand-purple: #af52de;
+  --color-brand-violet: #bf75e5;
+  --color-brand-teal: #59c0d2;
+
+  /* Elevation */
+  --shadow-glass-xs:
+    0 0.75px 0 rgb(0 0 0 / 0.05), 0 3px 3px rgb(0 0 0 / 0.05), 0 7.5px 7.5px rgb(0 0 0 / 0.1);
+  --shadow-glass-sm:
+    0 1px 0 rgb(0 0 0 / 0.05), 0 4px 4px rgb(0 0 0 / 0.05), 0 10px 10px rgb(0 0 0 / 0.1);
+  --shadow-glow-white:
+    0 1px 22px rgb(255 255 255 / 0.1), 0 4px 4px rgb(0 0 0 / 0.05), 0 10px 10px rgb(0 0 0 / 0.1);
+  --shadow-panel:
+    0 3.75px 7.5px rgb(0 0 0 / 0.05), 0 11.25px 22.5px rgb(0 0 0 / 0.05), 0 22.5px 45px rgb(0 0 0 / 0.1);
+  --shadow-card:
+    0 5px 10px rgb(0 0 0 / 0.05), 0 15px 30px rgb(0 0 0 / 0.05), 0 30px 60px rgb(0 0 0 / 0.2);
+
+  /* Motion */
+  /* No fill-mode on purpose: a lingering opacity/translate would isolate the
+     mockups' mix-blend-mode once the animation has finished. */
+  --animate-fade-in: fade-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: #000;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background: #000;
+    color: var(--color-fg);
+  }
+
+  ::selection {
+    background: rgb(51 149 255 / 0.35);
+  }
+
+  /* Anchored sections clear the fixed navigation bar. */
+  section[id],
+  footer[id] {
+    scroll-margin-top: 64px;
+  }
+}
+
+@layer components {
+  /* Gradient text — the fades used on the design's display headings. */
+  .text-gradient {
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+  .text-gradient-hero {
+    background-image: linear-gradient(90.93deg, #fff 1.63%, rgb(255 255 255 / 0) 103.32%);
+  }
+  .text-gradient-card {
+    background-image: linear-gradient(104.63deg, #fff 0%, rgb(255 255 255 / 0) 103.32%);
+    filter: drop-shadow(0 0 20px rgb(255 255 255 / 0.5));
+  }
+  .text-gradient-globe {
+    background-image: linear-gradient(159.87deg, #fff 30.4%, rgb(175 175 175 / 0) 89.18%);
+  }
+
+  /* 1px gradient border drawn on an absolutely positioned overlay. */
+  .border-gradient {
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: var(--border-gradient);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+
+  /* Small glass surfaces used inside the app mockups. */
+  .glass-card {
+    border: 0.75px solid var(--color-line);
+    background-color: var(--color-container);
+    box-shadow: var(--shadow-glass-xs);
+    backdrop-filter: blur(7.5px);
+  }
+
+  /*
+   * Fixed-size compositions (the app mockups and the globe) are laid out at
+   * their design size and zoomed down to fit narrower screens.
+   * tan(atan2(a, b)) turns the ratio of two lengths into a plain number.
+   */
+  .stage {
+    container-type: inline-size;
+    display: flex;
+    width: 100%;
+    justify-content: center;
+  }
+  .stage-canvas {
+    position: relative;
+    flex: none;
+    width: var(--stage-w);
+    height: var(--stage-h);
+    zoom: min(1, tan(atan2(100cqw, var(--stage-w))));
+  }
+}
