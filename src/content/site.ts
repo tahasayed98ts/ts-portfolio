@@ -150,6 +150,76 @@ export const stackSection = {
   ] satisfies Tool[],
 };
 
+/* ── Projects (bento) ─────────────────────────────────────────────────────── */
+
+/** A live client site, shown in the Projects bento. */
+export type LiveProject = {
+  name: string;
+  /** One short sentence; two lines on the desktop cards, so keep it under about 50 characters. */
+  description: string;
+  href: string;
+  /** Language of the linked page (hreflang). */
+  lang: string;
+  /** In /public/projects. */
+  image: { src: string; width: number; height: number; alt: string };
+};
+
+export const projectsSection = {
+  eyebrow: "Projects",
+  title: "Shipped for real clients",
+  /** Real, live work. The first and last go in the two outer tall cards (framed screenshots);
+   *  the middle one sits under the orb, so it suits a raw full-width screenshot. */
+  projects: [
+    {
+      name: "Tallah",
+      description: "Travel agency site for hotels, tours and visas.",
+      href: "https://www.tallah.travel/ar",
+      lang: "ar",
+      image: {
+        src: "/projects/tallah.webp",
+        width: 551,
+        height: 346,
+        alt: "Tallah’s Arabic homepage: an aerial photo of a turquoise bay above a hotel search bar",
+      },
+    },
+    {
+      name: "Qimam",
+      description: "Website for a software development company.",
+      href: "https://qimam-sigma.vercel.app/en/projects",
+      lang: "en",
+      image: {
+        src: "/projects/qimam.png",
+        width: 1917,
+        height: 956,
+        alt: "Qimam’s homepage: “Software Development Solutions” beside a glowing violet light beam",
+      },
+    },
+    {
+      name: "Tawaf",
+      description: "Hajj and Umrah trips, visas and Haram-view hotels.",
+      href: "https://tawafgroups.com/ar",
+      lang: "ar",
+      image: {
+        src: "/projects/tawaf.webp",
+        width: 551,
+        height: 346,
+        alt: "Tawaf’s Arabic homepage: pilgrims around the Kaaba in Makkah below the site’s menu",
+      },
+    },
+  ] satisfies LiveProject[],
+  /** Placeholder cards until more projects are ready. */
+  invite: {
+    title: "Next up: yours",
+    body: "Have a project in mind? Let’s talk about it.",
+    href: "#contact",
+  },
+  liveLabel: "live websites",
+  rtl: { value: "RTL", label: "built for Arabic", description: "Right-to-left layouts, built for Arabic." },
+  github: { label: "My GitHub", href: contact.github.href },
+  /** Accessible name of the toggle that sets the orb spinning. */
+  orbSwitch: "Spin the orb",
+};
+
 /* ── Selected work ────────────────────────────────────────────────────────── */
 
 export type Project = {

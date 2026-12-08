@@ -9,6 +9,8 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   /* Text on the phone mockup: San Francisco on Apple devices, Inter everywhere else. */
   --font-ios: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* The Projects bento, set in its design's typeface. */
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   /* Foreground */
   --color-fg: #ffffff;
@@ -28,6 +30,13 @@
   --color-brand-purple: #af52de;
   --color-brand-violet: #bf75e5;
   --color-brand-teal: #59c0d2;
+
+  /* Projects bento (Figma "Bento Grid Template") */
+  --color-bento-surface: #191934;
+  --color-bento-heading: #faf9ff;
+  --color-bento-title: #e6e3ff;
+  --color-bento-body: #aca0e4;
+  --color-bento-label: #b2a1fd;
 
   /* Elevation */
   --shadow-glass-xs:
@@ -54,6 +63,15 @@
     to {
       opacity: 1;
       translate: 0 0;
+    }
+  }
+
+  /* The orb in Projects turns only while its switch is on (paused otherwise, so it stops in place). */
+  --animate-orb-spin: orb-spin 60s linear infinite;
+
+  @keyframes orb-spin {
+    to {
+      rotate: 1turn;
     }
   }
 }
@@ -169,5 +187,150 @@
     width: var(--stage-w);
     height: var(--stage-h);
     zoom: min(1, tan(atan2(100cqw, var(--stage-w))));
+  }
+
+  /*
+   * Projects bento.
+   * Cards share one surface: a navy fill lit from --bento-glow (towards the orb on desktop)
+   * under the design's noise and grain. From lg up, cards with [data-shape] take the shape of
+   * their --bento-shape image instead (the round cut-out around the orb).
+   */
+  .bento-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 0.05);
+    border-radius: 24px;
+    background:
+      radial-gradient(circle farthest-corner at var(--bento-glow, 50% 110%), rgb(127 139 210 / 0.3), rgb(89 106 197 / 0)),
+      var(--color-bento-surface);
+  }
+  .bento-card::before,
+  .bento-card::after,
+  .bento-hero-surface::before,
+  .bento-button::before,
+  .bento-button::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    mix-blend-mode: overlay;
+  }
+  .bento-card::before,
+  .bento-hero-surface::before {
+    background: url("/figma/bento-noise.webp") 0 0 / 236px 236px;
+    opacity: 0.15;
+  }
+  .bento-card::after {
+    background: url("/figma/bento-grain.png") 0 0 / 3.6px 3.6px;
+    opacity: 0.07;
+  }
+
+  /* Title card: violet, with a round well that holds the orb below lg (the cut-out, redrawn). */
+  .bento-hero-surface {
+    --well-y: calc(100% - var(--well-r) - 32px);
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    isolation: isolate;
+    border-radius: 24px;
+    background:
+      radial-gradient(
+        circle at 50% var(--well-y),
+        transparent var(--well-r),
+        rgb(76 26 205 / 0.3) var(--well-r) calc(var(--well-r) + 24px),
+        rgb(255 255 255 / 0.08) calc(var(--well-r) + 24px) calc(var(--well-r) + 25px),
+        transparent calc(var(--well-r) + 25px)
+      ),
+      radial-gradient(circle at 50% var(--well-y), #8663e4 0, #7c56df 34%, #653ad8 75%);
+    mask: radial-gradient(circle at 50% var(--well-y), transparent var(--well-r), #000 calc(var(--well-r) + 0.5px));
+  }
+
+  @media (width >= 64rem) {
+    .bento-hero-surface {
+      border-radius: 0;
+      background: url("/figma/bento-hero-cut-bottom.webp") 0 0 / 100% 100% no-repeat;
+      mask: url("/figma/bento-hero-cut-bottom.webp") 0 0 / 100% 100% no-repeat;
+    }
+    /* The texture is already in the shaped image. */
+    .bento-hero-surface::before {
+      display: none;
+    }
+    .bento-card[data-shape] {
+      border: 0;
+      border-radius: 0;
+      background: var(--bento-shape) 0 0 / 100% 100% no-repeat;
+      mask: var(--bento-shape) 0 0 / 100% 100% no-repeat;
+    }
+  }
+
+  /* Big gradient figures ("3", "RTL"). */
+  .bento-figure {
+    font-size: 62px;
+    font-weight: 600;
+    line-height: 56px;
+    letter-spacing: -0.02em;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+  .bento-figure-orange {
+    background-image: linear-gradient(131.7deg, #ffb266 23.03%, #e9766f 75.73%, #c04350 130.68%);
+  }
+  .bento-figure-violet {
+    background-image: linear-gradient(90deg, #f5f1ff 5.56%, #6633ee 109.09%);
+  }
+
+  /* Round buttons: an orange or violet glow under the design's noise and button texture. */
+  .bento-button {
+    position: relative;
+    isolation: isolate;
+    border: 1px solid rgb(255 255 255 / 0.23);
+    border-radius: 9999px;
+  }
+  .bento-button::before {
+    background: url("/figma/bento-noise.webp") 0 0 / 236px 236px;
+    opacity: 0.08;
+  }
+  .bento-button::after {
+    background: url("/figma/bento-button-texture.png") 0 0 / 164px 164px;
+    opacity: 0.5;
+  }
+  .bento-button-orange {
+    background: radial-gradient(
+      circle 137px at 115% -50%,
+      #ffdead 0%,
+      #f0ae84 23.39%,
+      #e27f5a 46.78%,
+      #c46549 60.09%,
+      #a64a38 73.39%,
+      #873027 86.7%,
+      #691616 100%
+    );
+  }
+  .bento-button-violet {
+    border-color: rgb(255 255 255 / 0.15);
+    background: radial-gradient(66.7% 104% at 50% -42.8%, #bba5f4 0%, #8d6ce5 50%, #764fde 75%, #5f33d6 100%);
+  }
+  .bento-button-knob {
+    background: radial-gradient(
+      circle 116px at 18% -40%,
+      #ffdaa3 0%,
+      #f0ac7f 23.39%,
+      #e27f5a 46.78%,
+      #c46549 60.09%,
+      #a64a38 73.39%,
+      #873027 86.7%,
+      #691616 100%
+    );
+  }
+
+  @media (forced-colors: active) {
+    .bento-figure {
+      background: none;
+      color: CanvasText;
+    }
   }
 }
