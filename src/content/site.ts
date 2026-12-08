@@ -22,6 +22,8 @@ export type Link = { label: string; href: string };
 
 export const profile = {
   name: "Taha",
+  /** As on LinkedIn; used where a full name reads more naturally (notifications, structured data). */
+  fullName: "Taha Sayed",
   role: "Frontend Developer",
   summary:
     "Frontend developer crafting fast, accessible and beautifully detailed web experiences.",
@@ -36,10 +38,22 @@ export const navLinks: Link[] = [
   { label: "Contact", href: "#contact" },
 ];
 
+/** Real contact channels (used by "Let's talk" and the footer). */
+export const contact = {
+  whatsapp: {
+    /** As shown on the page. */
+    number: "+20 10 4380 2036",
+    /** wa.me wants the international number as digits only; `text` pre-fills the first message. */
+    href: `https://wa.me/201043802036?text=${encodeURIComponent("Hi Taha, I found your portfolio and would like to talk.")}`,
+  },
+  linkedin: { href: "https://www.linkedin.com/in/taha-sayed-3852281bb/" },
+  github: { username: "tahasayed98ts", href: "https://github.com/tahasayed98ts" },
+};
+
 export const socials = [
-  { label: "GitHub", href: "https://github.com/", icon: "github" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/", icon: "linkedin" },
-  { label: "X", href: "https://x.com/", icon: "x" },
+  { label: "GitHub", href: contact.github.href, icon: "github" },
+  { label: "LinkedIn", href: contact.linkedin.href, icon: "linkedin" },
+  { label: "X", href: "https://x.com/", icon: "x" }, // TODO: your X profile
 ] as const;
 
 /* ── Hero ─────────────────────────────────────────────────────────────────── */
@@ -263,6 +277,49 @@ export const projects: Project[] = [
     hue: 290,
   },
 ];
+
+/* ── Let's talk (contact) ─────────────────────────────────────────────────── */
+
+export type PhoneNotification = {
+  /** The app it comes from; picks the icon. */
+  app: "WhatsApp" | "LinkedIn" | "GitHub";
+  /** Sender initials. When set, the icon is a contact photo with the app as a small badge,
+   *  the way iOS shows messages. */
+  avatar?: string;
+  title: string;
+  body: string;
+  href: string;
+};
+
+export const contactSection = {
+  titleLead: "Let’s talk.",
+  titleRest: "I’m one tap away",
+  intro:
+    "Have a project, a role or a question? Tap a notification to message me on WhatsApp, connect on LinkedIn or follow my work on GitHub.",
+  /** Top to bottom as they end up on the lock screen. They arrive bottom first, so the last
+   *  one to land sits on top. */
+  notifications: [
+    {
+      app: "WhatsApp",
+      avatar: "TS",
+      title: profile.fullName,
+      body: `Hi! Got a project in mind? Message me on WhatsApp: ${contact.whatsapp.number.replaceAll(" ", " ")}`,
+      href: contact.whatsapp.href,
+    },
+    {
+      app: "LinkedIn",
+      title: "New invitation",
+      body: `${profile.fullName}, ${profile.role}, wants to connect with you.`,
+      href: contact.linkedin.href,
+    },
+    {
+      app: "GitHub",
+      title: contact.github.username,
+      body: "Browse my repositories and follow along to see what I build next.",
+      href: contact.github.href,
+    },
+  ] satisfies PhoneNotification[],
+};
 
 /* ── Footer ───────────────────────────────────────────────────────────────── */
 

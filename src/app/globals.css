@@ -7,6 +7,8 @@
  */
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Text on the phone mockup: San Francisco on Apple devices, Inter everywhere else. */
+  --font-ios: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   /* Foreground */
   --color-fg: #ffffff;
@@ -54,6 +56,29 @@
       translate: 0 0;
     }
   }
+}
+
+/*
+ * `asleep:` styles the phone in "Let's talk" until it wakes up (see lock-screen-phone.tsx).
+ * Without JavaScript, with reduced motion, or while one of its links has keyboard focus, these
+ * styles don't apply, so the phone is simply shown awake with every notification in place.
+ */
+@custom-variant asleep {
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    &:where([data-phase="asleep"]:not(:focus-within) *) {
+      @slot;
+    }
+  }
+}
+
+/* A notification landing: a quick fade plus a spring (damping 0.7, ~4.6% overshoot). */
+@utility transition-arrive {
+  --spring: linear(0, 0.018, 0.066, 0.135, 0.217, 0.306, 0.397, 0.488, 0.574, 0.653, 0.726, 0.79, 0.846,
+      0.893, 0.933, 0.965, 0.991, 1.011, 1.025, 1.035, 1.042, 1.045, 1.046, 1.045, 1.043, 1.04, 1.036,
+      1.032, 1.028, 1.024, 1.02, 1.016, 1.013, 1.01, 1.007, 1.005, 1.003, 1.002, 1);
+  transition-property: opacity, translate, scale;
+  transition-duration: 0.35s, 0.8s, 0.8s;
+  transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1), var(--spring), var(--spring);
 }
 
 @layer base {

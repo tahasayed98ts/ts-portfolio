@@ -17,10 +17,10 @@ function ColumnHeading({ children, className }: { children: string; className?: 
   );
 }
 
-/** Site footer (Figma "Footer") — also the contact anchor. */
+/** Site footer (Figma "Footer"). The contact anchor is the "Let's talk" section above it. */
 export function SiteFooter() {
   return (
-    <footer id="contact" className="relative isolate overflow-hidden bg-black">
+    <footer className="relative isolate overflow-hidden bg-black">
       {/* Soft light along the top edge (Figma "Lights") */}
       <div
         aria-hidden
