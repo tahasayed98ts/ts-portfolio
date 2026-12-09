@@ -325,3 +325,23 @@
     }
   }
 }
+
+/*
+ * Cursor: a magic wand (mouse and trackpad only). Its hotspot is the glowing tip at (8, 8); over links
+ * and buttons the tip's sparkle grows, so what's clickable still shows. The sparks it sheds are drawn by
+ * <WandSparks>. The PNGs are the SVGs beside them rendered at 1x and 2x.
+ * Outside any layer on purpose: that beats Tailwind's cursor utilities and the browser's hand on links.
+ */
+@media (hover: hover) and (pointer: fine) {
+  :root,
+  :root * {
+    cursor: url("/cursor/wand.png") 8 8, default;
+    cursor: image-set(url("/cursor/wand.png") 1x, url("/cursor/wand@2x.png") 2x) 8 8, default;
+  }
+
+  :root :is(a[href], button:not(:disabled), [role="button"], [role="tab"], summary, label[for]),
+  :root :is(a[href], button:not(:disabled), [role="button"], [role="tab"], summary, label[for]) * {
+    cursor: url("/cursor/wand-active.png") 8 8, pointer;
+    cursor: image-set(url("/cursor/wand-active.png") 1x, url("/cursor/wand-active@2x.png") 2x) 8 8, pointer;
+  }
+}

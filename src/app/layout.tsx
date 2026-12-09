@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { WandSparks } from "@/components/wand-sparks";
 import { profile } from "@/content/site";
 import "./globals.css";
 
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           ignores mismatches on <body>'s own attributes; the page inside is still checked. */}
       <body className="min-h-dvh bg-black font-sans text-fg" suppressHydrationWarning>
         {children}
+        <WandSparks />
       </body>
     </html>
   );
