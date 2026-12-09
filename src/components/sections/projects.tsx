@@ -5,11 +5,12 @@ import { Asset } from "@/components/ui/asset";
 import { Stage } from "@/components/ui/stage";
 import { projectsSection, type LiveProject } from "@/content/site";
 import { cn } from "@/lib/cn";
+import { LiquidOrb } from "./liquid-orb";
 
 /*
  * Projects (Figma "Bento Grid Template": a 1136×836 bento of 4 columns × 4 rows).
  * lg and up: the design's grid, zoomed to fit. An orb sits in the round cut-out shared by the
- * title card and the two cards under it; the switch in the top-right card sets it spinning.
+ * title card and the two cards under it, with the liquid inside it always in motion (liquid-orb.tsx).
  * Below lg: the same cards in one column (two from sm), and the orb moves into a well in the
  * title card.
  */
@@ -27,18 +28,15 @@ const stretchedLink =
 /** Pointer hover or keyboard focus on the card. */
 const cardActive = "group-hover/card:scale-[1.04] group-has-[a:focus-visible]/card:scale-[1.04]";
 
-const spin =
-  "animate-orb-spin [animation-play-state:paused] group-has-checked/bento:[animation-play-state:running]";
-
 export function ProjectsSection() {
-  const { eyebrow, title, projects, invite, liveLabel, rtl, github, orbSwitch } = projectsSection;
+  const { eyebrow, title, projects, invite, liveLabel, rtl, github } = projectsSection;
   const [first, second, third] = projects;
 
   return (
     <section
       id="projects"
       aria-labelledby="projects-title"
-      className="group/bento relative isolate px-6 py-[clamp(80px,9vw,128px)] font-display md:px-8"
+      className="relative isolate px-6 py-[clamp(80px,9vw,128px)] font-display md:px-8"
     >
       {/* The design's night-blue backdrop, behind the orb */}
       <div
@@ -52,7 +50,7 @@ export function ProjectsSection() {
         canvasClassName="grid gap-4 [--stage-h:auto] [--stage-w:100cqw] sm:grid-cols-2 md:gap-5 lg:grid-cols-[262px_264px_264px_262px] lg:grid-rows-[157px_211px_220px_164px] lg:gap-7 lg:[--stage-h:836px] lg:[--stage-w:1136px]"
       >
         {/* Orb (desktop), under the cards: it shows through their cut-out */}
-        <Orb className="left-[433px] top-[283px] hidden size-[270px] lg:block" />
+        <LiquidOrb className="left-[433px] top-[283px] hidden size-[270px] lg:block" />
 
         <TitleCard eyebrow={eyebrow} title={title} />
 
@@ -64,7 +62,7 @@ export function ProjectsSection() {
         <LiveCountCard count={projects.length} label={liveLabel} projects={projects} />
         <RtlCard {...rtl} />
         <GithubCard {...github} />
-        <OrbSwitchCard label={orbSwitch} />
+        <ToggleCard />
 
         {/* Binary rings around the orb (desktop), over the cards */}
         <div aria-hidden className="hidden lg:contents">
@@ -83,33 +81,6 @@ export function ProjectsSection() {
         </div>
       </Stage>
     </section>
-  );
-}
-
-/** The design's glass orb: the sphere over a blurred copy of itself (its glow). */
-function Orb({ className }: { className?: string }) {
-  return (
-    <div aria-hidden className={cn("pointer-events-none absolute", className)}>
-      <Image
-        src="/figma/bento-orb.png"
-        alt=""
-        width={1024}
-        height={1003}
-        sizes="270px"
-        className={cn(
-          "absolute left-1/2 top-1/2 size-[101.85%] max-w-none -translate-x-1/2 -translate-y-1/2 object-cover object-bottom opacity-60 blur-[11.57px]",
-          spin,
-        )}
-      />
-      <Image
-        src="/figma/bento-orb.png"
-        alt=""
-        width={1024}
-        height={1003}
-        sizes="270px"
-        className={cn("relative size-full object-cover object-bottom", spin)}
-      />
-    </div>
   );
 }
 
@@ -134,7 +105,7 @@ function TitleCard({ eyebrow, title }: { eyebrow: string; title: string }) {
       </h2>
 
       {/* Below lg: the orb in its well, with the binary arc over the violet */}
-      <Orb className="bottom-[52px] left-1/2 size-[calc(var(--well-r)*2-40px)] -translate-x-1/2 lg:hidden" />
+      <LiquidOrb className="bottom-[52px] left-1/2 size-[calc(var(--well-r)*2-40px)] -translate-x-1/2 lg:hidden" />
       <Asset
         src="/figma/bento-code-arc.svg"
         width={352}
@@ -428,36 +399,24 @@ function GithubCard({ label, href }: { label: string; href: string }) {
   );
 }
 
-/** The design's toggle, made real: it sets the orb spinning (CSS only, via :has). */
-function OrbSwitchCard({ label }: { label: string }) {
+/** The design's toggle, as decoration only: nothing to switch, the orb moves on its own. */
+function ToggleCard() {
   return (
     <div
       className="bento-card flex min-h-[157px] items-center justify-center lg:col-start-4 lg:row-start-1 lg:min-h-0"
       style={glow("-10.3% 113.9%")}
     >
-      <label className="group/switch relative flex cursor-pointer items-center gap-1 rounded-full border border-[rgb(91_75_137/0.45)] bg-black/15 p-2 shadow-[inset_0_0_23.6px_rgb(0_0_0/0.3)] motion-safe:transition-colors motion-safe:duration-300 has-checked:border-[rgb(150_120_240/0.55)] has-checked:bg-[rgb(99_51_238/0.2)] has-focus-visible:ring-2 has-focus-visible:ring-accent has-focus-visible:ring-offset-4 has-focus-visible:ring-offset-bento-surface">
-        <input
-          type="checkbox"
-          role="switch"
-          aria-label={label}
-          className="absolute inset-0 z-10 m-0 cursor-pointer appearance-none rounded-full opacity-0"
-        />
-        <span
-          aria-hidden
-          className="bento-button bento-button-knob grid size-14 place-items-center drop-shadow-[0_0_13px_rgb(0_0_0/0.2)] after:hidden motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.34,1.4,0.5,1)] group-has-checked/switch:translate-x-[60px]"
-        >
-          <span className="relative size-6 motion-safe:transition-opacity motion-safe:duration-300 group-has-checked/switch:opacity-0">
+      <div
+        aria-hidden
+        className="flex items-center gap-1 rounded-full border border-[rgb(91_75_137/0.45)] bg-black/15 p-2 shadow-[inset_0_0_23.6px_rgb(0_0_0/0.3)]"
+      >
+        <span className="bento-button bento-button-knob grid size-14 place-items-center drop-shadow-[0_0_13px_rgb(0_0_0/0.2)] after:hidden">
+          <span className="relative size-6">
             <Asset src="/figma/bento-icon-stars.svg" width={26.7491} height={27.0758} className="absolute left-[-1.82px] top-[-2.42px]" />
           </span>
-          <Asset
-            src="/figma/bento-icon-star.svg"
-            width={28}
-            height={28}
-            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-0 motion-safe:transition-opacity motion-safe:duration-300 group-has-checked/switch:opacity-100"
-          />
         </span>
-        <span aria-hidden className="size-14" />
-      </label>
+        <span className="size-14" />
+      </div>
     </div>
   );
 }

@@ -65,15 +65,6 @@
       translate: 0 0;
     }
   }
-
-  /* The orb in Projects turns only while its switch is on (paused otherwise, so it stops in place). */
-  --animate-orb-spin: orb-spin 60s linear infinite;
-
-  @keyframes orb-spin {
-    to {
-      rotate: 1turn;
-    }
-  }
 }
 
 /*

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useRef, type CSSProperties } from "react";
 import { cn } from "@/lib/cn";
+import { createProgram, fitCanvas, loadImage, useShaderCanvas, type ShaderRenderer } from "@/lib/shader-canvas";
 
 /*
  * Spinning version of the Figma globe (public/figma/earth.jpg: a glass sphere with square dots baked in).
@@ -19,14 +20,9 @@ const SHELL_SRC = "/globe/shell.jpg";
 const LAND_SRC = "/globe/land.png";
 const START_PHI = -98.8125; // longitude facing the viewer in the artwork, degrees
 const SPEED = 5; // degrees per second: one turn every 72 s
-const HOLD_MS = 900; // stay still while the canvas fades in over the artwork
+const EASE = 1.2; // per second: how quickly it gets up to speed (most of the way in ~2.5 s)
+const HOLD = 0.9; // seconds to stay still while the canvas fades in over the artwork
 const MAX_SIZE = 1240; // the shell's resolution; rendering more adds nothing
-
-const VERTEX = `#version 300 es
-void main() {
-  vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
-  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
-}`;
 
 const FRAGMENT = `#version 300 es
 precision highp float;
@@ -94,54 +90,23 @@ void main() {
   outColor = vec4(color * alpha, alpha);
 }`;
 
-type Renderer = { draw: (phi: number) => void; fit: () => boolean; dispose: () => void };
+/** Longitude facing the viewer: still during the hold, then easing up to SPEED. */
+function longitude(time: number) {
+  const t = Math.max(0, time - HOLD);
+  const travelled = SPEED * (t - (1 - Math.exp(-EASE * t)) / EASE);
+  // Decreasing: the surface drifts left to right, like the real Earth. Kept within -180..180.
+  return ((((START_PHI - travelled + 180) % 360) + 360) % 360) - 180;
+}
 
-const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
-
-async function createRenderer(
-  canvas: HTMLCanvasElement,
-  shell: HTMLImageElement,
-  land: HTMLImageElement,
-): Promise<Renderer | null> {
-  const gl = canvas.getContext("webgl2", {
-    alpha: true,
-    premultipliedAlpha: true,
-    antialias: false,
-    depth: false,
-    stencil: false,
-    powerPreference: "low-power",
-    failIfMajorPerformanceCaveat: true, // software rendering would cost more than it's worth
-  });
-  if (!gl || gl.isContextLost()) return null;
-
-  const program = gl.createProgram();
-  for (const [type, source] of [
-    [gl.VERTEX_SHADER, VERTEX],
-    [gl.FRAGMENT_SHADER, FRAGMENT],
-  ] as const) {
-    const shader = gl.createShader(type)!;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-    gl.deleteShader(shader);
-  }
-  gl.linkProgram(program);
-  // Asking for LINK_STATUS blocks until the driver is done; where possible, wait for it frame by frame
-  // instead, so compiling never stalls scrolling.
-  const parallel = gl.getExtension("KHR_parallel_shader_compile");
-  while (parallel && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
-    await nextFrame();
-    if (gl.isContextLost()) return null;
-  }
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    console.warn("LiveGlobe: shader failed to link", gl.getProgramInfoLog(program));
-    gl.deleteProgram(program);
-    return null;
-  }
+async function createGlobe(canvas: HTMLCanvasElement): Promise<ShaderRenderer | null> {
+  const images = await Promise.all([loadImage(SHELL_SRC), loadImage(LAND_SRC)]);
+  const created = await createProgram(canvas, FRAGMENT, "LiveGlobe");
+  if (!created) return null;
+  const { gl, program } = created;
 
   // Images are already sRGB values; use them as-is, exactly like the <img> underneath.
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-  const textures = [shell, land].map((image, unit) => {
+  const textures = images.map((image, unit) => {
     const texture = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0 + unit);
     gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -160,26 +125,19 @@ async function createRenderer(
     return texture;
   });
 
-  gl.useProgram(program);
   gl.uniform1i(gl.getUniformLocation(program, "uShell"), 0);
   gl.uniform1i(gl.getUniformLocation(program, "uLand"), 1);
   const uSize = gl.getUniformLocation(program, "uSize");
   const uPhi = gl.getUniformLocation(program, "uPhi");
 
   return {
-    draw(phi) {
+    draw(time) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(uSize, canvas.width, canvas.height);
-      gl.uniform1f(uPhi, phi);
+      gl.uniform1f(uPhi, longitude(time));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
-    // Match the backing store to the on-screen size (which includes the stage's zoom).
-    fit() {
-      const size = Math.round(Math.min(MAX_SIZE, Math.max(64, canvas.getBoundingClientRect().width * devicePixelRatio)));
-      if (size === canvas.width && size === canvas.height) return false;
-      canvas.width = canvas.height = size;
-      return true;
-    },
+    fit: () => fitCanvas(canvas, MAX_SIZE),
     dispose() {
       textures.forEach((texture) => gl.deleteTexture(texture));
       gl.deleteProgram(program);
@@ -187,118 +145,9 @@ async function createRenderer(
   };
 }
 
-function loadImage(src: string) {
-  const image = new Image();
-  image.src = src;
-  return image.decode().then(() => image);
-}
-
 export function LiveGlobe({ className, style }: { className?: string; style?: CSSProperties }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    const canvas = ref.current;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (!canvas || reducedMotion.matches) return;
-
-    let images: [HTMLImageElement, HTMLImageElement] | null = null;
-    let renderer: Renderer | null = null;
-    let disposed = false;
-    let onScreen = false;
-    let raf = 0;
-    let phi = START_PHI;
-    let speed = 0;
-    let last = 0;
-    let holdUntil = 0;
-
-    const frame = (now: number) => {
-      const dt = last ? Math.min((now - last) / 1000, 0.05) : 0; // no jump after a stall
-      last = now;
-      if (now >= holdUntil) speed += (SPEED - speed) * Math.min(1, dt * 1.2); // ease in over ~2.5 s
-      phi -= speed * dt; // decreasing: the surface drifts left to right, like the real Earth
-      if (phi < -180) phi += 360;
-      renderer?.draw(phi);
-      raf = requestAnimationFrame(frame);
-    };
-    const stop = () => {
-      cancelAnimationFrame(raf);
-      raf = 0;
-    };
-    const run = () => {
-      if (raf || !renderer || !onScreen || reducedMotion.matches) return;
-      last = 0;
-      raf = requestAnimationFrame(frame);
-    };
-
-    const start = async () => {
-      if (disposed || !images) return;
-      const created = await createRenderer(canvas, ...images);
-      if (disposed) return created?.dispose();
-      if (!created) return;
-      renderer = created;
-      renderer.fit();
-      renderer.draw(phi);
-      holdUntil = performance.now() + HOLD_MS;
-      setReady(true);
-      run();
-    };
-
-    const onResize = () => {
-      if (renderer?.fit() && !raf) renderer.draw(phi);
-    };
-    const onMotionChange = () => (reducedMotion.matches ? stop() : run());
-    const onContextLost = (event: Event) => {
-      event.preventDefault(); // allows "restored" to fire
-      stop();
-      renderer = null;
-      setReady(false);
-    };
-    const onContextRestored = () => void start();
-
-    // Fetch and compile once the globe is within a screen of the viewport...
-    const preload = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        preload.disconnect();
-        Promise.all([loadImage(SHELL_SRC), loadImage(LAND_SRC)]).then(
-          (loaded) => {
-            images = loaded;
-            return start();
-          },
-          () => {}, // couldn't load: the static artwork stays
-        );
-      },
-      { rootMargin: "100% 0px" },
-    );
-    // ...but only spend frames while it is actually on screen.
-    const visibility = new IntersectionObserver((entries) => {
-      onScreen = !!entries.at(-1)?.isIntersecting; // newest entry wins if it went in and out between callbacks
-      if (onScreen) run();
-      else stop();
-    });
-    preload.observe(canvas);
-    visibility.observe(canvas);
-    const ro = new ResizeObserver(onResize);
-    ro.observe(canvas);
-    window.addEventListener("resize", onResize);
-    reducedMotion.addEventListener("change", onMotionChange);
-    canvas.addEventListener("webglcontextlost", onContextLost);
-    canvas.addEventListener("webglcontextrestored", onContextRestored);
-
-    return () => {
-      disposed = true;
-      stop();
-      preload.disconnect();
-      visibility.disconnect();
-      ro.disconnect();
-      window.removeEventListener("resize", onResize);
-      reducedMotion.removeEventListener("change", onMotionChange);
-      canvas.removeEventListener("webglcontextlost", onContextLost);
-      canvas.removeEventListener("webglcontextrestored", onContextRestored);
-      renderer?.dispose();
-    };
-  }, []);
+  const ready = useShaderCanvas(ref, createGlobe);
 
   return (
     <canvas

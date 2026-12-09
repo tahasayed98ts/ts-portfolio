@@ -216,8 +216,6 @@ export const projectsSection = {
   liveLabel: "live websites",
   rtl: { value: "RTL", label: "built for Arabic", description: "Right-to-left layouts, built for Arabic." },
   github: { label: "My GitHub", href: contact.github.href },
-  /** Accessible name of the toggle that sets the orb spinning. */
-  orbSwitch: "Spin the orb",
 };
 
 /* ── Selected work ────────────────────────────────────────────────────────── */
