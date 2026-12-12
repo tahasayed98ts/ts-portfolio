@@ -32,8 +32,21 @@ function check(raw: string): Target | null {
   return allowed ? { kind: "page", href: url.href } : null;
 }
 
-/** [label](link), **bold**, and bare https links. */
-const pattern = /\[([^\]\n]{1,120})\]\(([^()\s]{1,500})\)|\*\*([^*\n]{1,200})\*\*|(https:\/\/[^\s<>()]+[^\s<>().,!?;:'"’])/g;
+const digits = (text: string) => text.replace(/\D/g, "");
+
+/** Taha's email or WhatsApp number written out in a reply: links too, so they can be tapped. */
+function own(email: string | undefined, phone: string | undefined): Target | null {
+  if (email) return email.toLowerCase() === profile.email.toLowerCase() ? { kind: "mail" } : null;
+  if (phone && digits(phone) === digits(contact.whatsapp.number)) return { kind: "page", href: contact.whatsapp.href };
+  return null;
+}
+
+/**
+ * [label](link), **bold**, bare https links, email addresses, and phone numbers (by then their
+ * spaces are no-break spaces, which [^\S\n] matches along with plain ones).
+ */
+const pattern =
+  /\[([^\]\n]{1,120})\]\(([^()\s]{1,500})\)|\*\*([^*\n]{1,200})\*\*|(https:\/\/[^\s<>()]+[^\s<>().,!?;:'"’])|([\w.+-]+@[\w-]+(?:\.[\w-]+)+)|(\+\d(?:\d|[^\S\n]){6,}\d)/g;
 
 /** Phone numbers ("+20 10 4380 2036") stay on one line: their spaces become no-break spaces. */
 const phones = /\+\d[\d ]{6,}\d/g;
@@ -45,6 +58,7 @@ const linkClass =
 /**
  * A chat message: plain text with a little markdown. Links only go to the page's sections, Taha's
  * email, his profiles and his live projects; anything else (say, a link the AI made up) stays text.
+ * His email and WhatsApp number become links even when a reply writes them out as plain text.
  */
 export function RichText({ text, onJump }: { text: string; onJump: (id: string) => void }) {
   const clean = text
@@ -56,7 +70,7 @@ export function RichText({ text, onJump }: { text: string; onJump: (id: string) 
   let key = 0;
 
   for (const match of clean.matchAll(pattern)) {
-    const [whole, label, href, bold, bare] = match;
+    const [whole, label, href, bold, bare, email, phone] = match;
     if (match.index > last) parts.push(clean.slice(last, match.index));
     last = match.index + whole.length;
 
@@ -68,8 +82,8 @@ export function RichText({ text, onJump }: { text: string; onJump: (id: string) 
       );
       continue;
     }
-    const content = label ?? bare;
-    const target = check(href ?? bare);
+    const content = label ?? bare ?? email ?? phone;
+    const target = email || phone ? own(email, phone) : check(href ?? bare);
     if (!target) {
       parts.push(content);
     } else if (target.kind === "section") {
