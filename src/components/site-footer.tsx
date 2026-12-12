@@ -39,15 +39,20 @@ export function SiteFooter() {
           {footer.columns.map((column) => (
             <nav key={column.title} aria-label={column.title} className="flex flex-col items-start">
               <ColumnHeading className="py-2.5 pl-2.5 pr-5">{column.title}</ColumnHeading>
-              {column.links.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  className="rounded-[10px] px-5 py-2.5 text-[13px] leading-5 text-fg-secondary outline-none transition-colors hover:text-fg focus-visible:ring-2 focus-visible:ring-accent"
-                >
-                  {link.label}
-                </a>
-              ))}
+              {column.links.map((link) => {
+                const external = /^https?:\/\//.test(link.href);
+                return (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    {...(external && { target: "_blank", rel: "noopener noreferrer" })}
+                    className="rounded-[10px] px-5 py-2.5 text-[13px] leading-5 text-fg-secondary outline-none transition-colors hover:text-fg focus-visible:ring-2 focus-visible:ring-accent"
+                  >
+                    {link.label}
+                    {external && <span className="sr-only"> (opens in a new tab)</span>}
+                  </a>
+                );
+              })}
             </nav>
           ))}
 
@@ -72,18 +77,15 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <div className="flex flex-col-reverse items-start justify-between gap-4 border-t border-line px-6 py-5 sm:flex-row sm:items-center md:px-24">
+      <div className="flex items-center justify-between gap-4 border-t border-line px-6 py-5 md:px-24">
         <p className="text-[13px] leading-5 text-fg-secondary">{footer.copyright}</p>
-        <div className="flex w-full items-center justify-between gap-10 sm:w-auto">
-          <p className="text-[13px] leading-5 text-fg-secondary">{footer.note}</p>
-          <a
-            href="#top"
-            aria-label="Back to top"
-            className="flex size-11 shrink-0 items-center justify-center rounded-4xl border border-line bg-container p-1.5 outline-none transition-colors hover:border-white/30 focus-visible:ring-2 focus-visible:ring-accent"
-          >
-            <Asset src="/figma/arrow-up.svg" width={24} height={24} />
-          </a>
-        </div>
+        <a
+          href="#top"
+          aria-label="Back to top"
+          className="flex size-11 shrink-0 items-center justify-center rounded-4xl border border-line bg-container p-1.5 outline-none transition-colors hover:border-white/30 focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          <Asset src="/figma/arrow-up.svg" width={24} height={24} />
+        </a>
       </div>
     </footer>
   );

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { GlassPill } from "@/components/ui/buttons";
 import { Logo } from "@/components/ui/logo";
 import { navLinks, profile } from "@/content/site";
@@ -31,8 +32,30 @@ export function SiteHeader() {
           <GlassPill href="#contact" className="text-sm">
             Let&apos;s talk
           </GlassPill>
+          <Avatar />
         </div>
       </div>
     </header>
+  );
+}
+
+/**
+ * Profile photo in a small circle, as tall as the pill beside it and with the same border and glow.
+ * The square photo is drawn at 156% of the circle and nudged left, so the circle frames the head and
+ * shoulders rather than the whole shot. width/height are that drawn size (about 50px), so next/image
+ * serves a 64px file on 1x screens and a 128px one on 2x.
+ */
+function Avatar() {
+  return (
+    <span className="relative size-8.5 shrink-0 overflow-hidden rounded-full border border-white/20 shadow-glow-white">
+      <Image
+        src="/navbar/profile.png"
+        alt={profile.fullName}
+        width={50}
+        height={50}
+        loading="eager"
+        className="absolute left-[-23%] top-0 size-[156%] max-w-none"
+      />
+    </span>
   );
 }

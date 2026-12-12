@@ -24,16 +24,16 @@ export const profile = {
   name: "Taha",
   /** As on LinkedIn; used where a full name reads more naturally (notifications, structured data). */
   fullName: "Taha Sayed",
-  role: "Frontend Developer",
+  role: "Full Stack Developer",
   summary:
-    "Frontend developer crafting fast, accessible and beautifully detailed web experiences.",
-  email: "hello@example.com", // TODO: your contact email
+    "Full stack developer building fast, accessible web apps, from interfaces and dashboards to the Node.js and Express backends that power them.",
+  email: "tahasayed11998ts@icloud.com",
   resumeUrl: "#", // TODO: link to your CV (e.g. /resume.pdf in /public)
   location: "Your city",
 };
 
 export const navLinks: Link[] = [
-  { label: "Work", href: "#work" },
+  { label: "Projects", href: "#projects" },
   { label: "Stack", href: "#stack" },
   { label: "Contact", href: "#contact" },
 ];
@@ -53,8 +53,20 @@ export const contact = {
 export const socials = [
   { label: "GitHub", href: contact.github.href, icon: "github" },
   { label: "LinkedIn", href: contact.linkedin.href, icon: "linkedin" },
-  { label: "X", href: "https://x.com/", icon: "x" }, // TODO: your X profile
+  { label: "WhatsApp", href: contact.whatsapp.href, icon: "whatsapp" },
 ] as const;
+
+/* ── Intro (the opening screen) ───────────────────────────────────────────── */
+
+export const intro = {
+  eyebrow: `${profile.fullName} — ${profile.role}`,
+  /** One line each; the lamp in the scene lights them. */
+  title: ["Bringing ideas", "to light"],
+  lead: "I turn rough ideas into fast, accessible interfaces that people enjoy using.",
+  /** Followed by the names of the live projects (projectsSection). */
+  work: { label: "Shipped for", href: "#projects" },
+  scroll: { label: "Scroll", href: "#overview" },
+};
 
 /* ── Hero ─────────────────────────────────────────────────────────────────── */
 
@@ -62,7 +74,7 @@ export const hero = {
   badge: { label: "Available for new projects", href: "#contact" },
   title: "Building Beautiful Web Experiences",
   intro:
-    "I'm Taha, a frontend developer who designs and builds fast, accessible interfaces for the web — from the first sketch to the final pixel in production.",
+    "I'm Taha, a full stack developer who builds fast, accessible web apps, from interfaces and dashboards to the Node.js and Express backends that power them.",
   cta: { label: "View my work", href: "#work" },
 };
 
@@ -76,7 +88,7 @@ export const workspace = {
   intro: {
     title: "5+ years",
     subtitle: "Building for the web",
-    tag: "Frontend & UI",
+    tag: "Full stack",
     side: ["Based in", "Your city", "Open to remote"],
   },
   focus: {
@@ -130,6 +142,15 @@ export const workspace = {
   },
 };
 
+/* ── Craft (the glass creature under the hero) ────────────────────────────── */
+
+export const craft = {
+  eyebrow: "Motion & interaction",
+  /** One line each; the lamp in the scene lights them. */
+  title: ["Interfaces", "with a pulse"],
+  lead: "Motion with a purpose, interactions that answer back, and frames that never drop.",
+};
+
 /* ── Stack (globe section) ────────────────────────────────────────────────── */
 
 export type Tool = { name: string; icon: SimpleIcon };
@@ -167,8 +188,9 @@ export type LiveProject = {
 export const projectsSection = {
   eyebrow: "Projects",
   title: "Shipped for real clients",
-  /** Real, live work. The first and last go in the two outer tall cards (framed screenshots);
-   *  the middle one sits under the orb, so it suits a raw full-width screenshot. */
+  /** Real, live work. The first, third and fourth go in the outer tall cards (framed screenshots):
+   *  top left, bottom right and top right. The second sits under the orb, so it suits a raw
+   *  full-width screenshot. */
   projects: [
     {
       name: "Tallah",
@@ -206,6 +228,18 @@ export const projectsSection = {
         alt: "Tawaf’s Arabic homepage: pilgrims around the Kaaba in Makkah below the site’s menu",
       },
     },
+    {
+      name: "EngoSoft",
+      description: "Courses and corporate training, built with Odoo.",
+      href: "https://engosoft.com/",
+      lang: "ar",
+      image: {
+        src: "/projects/engosoft.webp",
+        width: 1102,
+        height: 692,
+        alt: "EngoSoft’s Arabic homepage: a learner with a laptop on a blue beanbag beside the site’s headline",
+      },
+    },
   ] satisfies LiveProject[],
   /** Placeholder cards until more projects are ready. */
   invite: {
@@ -214,7 +248,6 @@ export const projectsSection = {
     href: "#contact",
   },
   liveLabel: "live websites",
-  rtl: { value: "RTL", label: "built for Arabic", description: "Right-to-left layouts, built for Arabic." },
   github: { label: "My GitHub", href: contact.github.href },
 };
 
@@ -288,7 +321,7 @@ export const projects: Project[] = [
     summary:
       "A headless storefront with instant search and a checkout that converts — rebuilt from a slow legacy theme.",
     year: "2025",
-    role: "Frontend developer",
+    role: "Full stack",
     client: "Lifestyle brand",
     platform: "Web store",
     team: "3 people",
@@ -403,7 +436,8 @@ export const footer = {
     },
     {
       title: "Projects",
-      links: projects.map((project) => ({ label: project.name, href: "#work" })),
+      /** The live sites from the Projects bento (they open in a new tab). */
+      links: projectsSection.projects.map((project) => ({ label: project.name, href: project.href })),
     },
     {
       title: "Contact",
@@ -415,5 +449,4 @@ export const footer = {
   ] satisfies { title: string; links: Link[] }[],
   socialTitle: "Follow me",
   copyright: `© 2026 ${profile.name}`,
-  note: "Built with Next.js & Tailwind CSS",
 };

@@ -4,15 +4,15 @@ import { WorkspaceMockup } from "@/components/sections/workspace-mockup";
 import { Asset } from "@/components/ui/asset";
 import { GlassButton, GlassPill } from "@/components/ui/buttons";
 import { ProgressRing } from "@/components/ui/progress-ring";
-import { ScoreDial } from "@/components/ui/score-dial";
+import { Speedometer } from "@/components/ui/score-dial";
 import { Stage } from "@/components/ui/stage";
 import { hero, workspace } from "@/content/site";
 
-/** Hero (Figma "Hero", 1440×1440). The showcase below the copy is a fixed
- *  1140×700 composition that zooms down on smaller screens. */
+/** Hero (Figma "Hero", 1440×1440), now the overview under the intro. The showcase below the copy is a
+ *  fixed 1140×700 composition that zooms down on smaller screens. */
 export function Hero() {
   return (
-    <section id="top" className="relative isolate overflow-hidden pb-[clamp(72px,14vw,206px)] pt-[140px]">
+    <section id="overview" className="relative isolate overflow-hidden pb-[clamp(72px,14vw,206px)] pt-[140px]">
       {/* Background: perspective lines + blue/violet glow */}
       <Asset
         src="/figma/hero-lines.svg"
@@ -45,9 +45,9 @@ export function Hero() {
         <GlassPill href={hero.badge.href} chevron className="text-[13px]">
           {hero.badge.label}
         </GlassPill>
-        <h1 className="text-gradient text-gradient-hero text-balance text-[clamp(40px,10vw,60px)] font-medium leading-[1.21] tracking-[-0.05em]">
+        <h2 className="text-gradient text-gradient-hero text-balance text-[clamp(40px,10vw,60px)] font-medium leading-[1.21] tracking-[-0.05em]">
           {hero.title}
-        </h1>
+        </h2>
         <p className="text-base leading-6 text-fg-secondary">{hero.intro}</p>
         <GlassButton href={hero.cta.href}>{hero.cta.label}</GlassButton>
       </div>
@@ -58,14 +58,14 @@ export function Hero() {
           aria-hidden
           className="absolute left-[83px] top-0 h-[627px] w-[975px] rounded-[22.5px] bg-[linear-gradient(180deg,rgba(0,0,0,0)_0%,rgba(0,0,0,0.6)_100%)]"
         />
-        <div className="absolute left-[83px] top-0">
+        <div data-yusi="workspace" className="absolute left-[83px] top-0">
           <WorkspaceMockup />
         </div>
-        <div className="absolute left-[400px] top-[286px]">
+        <div data-yusi="case-study" className="absolute left-[400px] top-[286px]">
           <CaseStudyCard />
         </div>
         <div className="absolute left-[972px] top-[113px]">
-          <ScoreDial value={workspace.score.value} label={workspace.score.label} />
+          <Speedometer value={workspace.score.value} label={workspace.score.label} />
         </div>
         {/* Rim light along the top edge of the window (Figma "Lights") */}
         <div

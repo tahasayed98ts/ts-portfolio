@@ -29,8 +29,8 @@ const stretchedLink =
 const cardActive = "group-hover/card:scale-[1.04] group-has-[a:focus-visible]/card:scale-[1.04]";
 
 export function ProjectsSection() {
-  const { eyebrow, title, projects, invite, liveLabel, rtl, github } = projectsSection;
-  const [first, second, third] = projects;
+  const { eyebrow, title, projects, invite, liveLabel, github } = projectsSection;
+  const [first, second, third, fourth] = projects;
 
   return (
     <section
@@ -55,14 +55,13 @@ export function ProjectsSection() {
         <TitleCard eyebrow={eyebrow} title={title} />
 
         <FramedProjectCard project={first} className="lg:col-start-1 lg:row-[1/3]" style={glow("217.7% 107.6%")} />
+        <FramedProjectCard project={fourth} className="lg:col-start-4 lg:row-[1/3]" style={glow("-117.7% 107.6%")} />
         <BleedProjectCard project={second} />
         <FramedProjectCard project={third} className="lg:col-start-4 lg:row-[3/5]" style={glow("-115.3% 0%")} />
         <InviteCard {...invite} />
 
         <LiveCountCard count={projects.length} label={liveLabel} projects={projects} />
-        <RtlCard {...rtl} />
         <GithubCard {...github} />
-        <ToggleCard />
 
         {/* Binary rings around the orb (desktop), over the cards */}
         <div aria-hidden className="hidden lg:contents">
@@ -182,7 +181,7 @@ function CardText({
   );
 }
 
-/** Tallah and Tawaf: their framed screenshots on top, the text at the foot. */
+/** Tallah, Tawaf and EngoSoft: their framed screenshots on top, the text at the foot. */
 function FramedProjectCard({
   project,
   className,
@@ -194,7 +193,11 @@ function FramedProjectCard({
 }) {
   const { name, description, href, lang, image } = project;
   return (
-    <article className={cn("bento-card group/card flex flex-col justify-between gap-8 p-4 pb-7", className)} style={style}>
+    <article
+      data-yusi={`project:${name}`}
+      className={cn("bento-card group/card flex flex-col justify-between gap-8 p-4 pb-7", className)}
+      style={style}
+    >
       <div className="overflow-hidden rounded-lg">
         <Image
           src={image.src}
@@ -225,6 +228,7 @@ function BleedProjectCard({ project }: { project: LiveProject }) {
   return (
     <article
       data-shape
+      data-yusi={`project:${name}`}
       className="bento-card group/card flex min-h-[440px] flex-col justify-end px-8 pb-7 lg:col-start-2 lg:row-[3/5] lg:min-h-0"
       style={{ ...glow("100% -10%"), ...shape("bento-card-cut-top-right.webp") }}
     >
@@ -258,6 +262,7 @@ function InviteCard({ title, body, href }: { title: string; body: string; href: 
   return (
     <article
       data-shape
+      data-yusi="invite"
       className="bento-card group/card flex flex-col justify-between gap-8 p-4 pb-7 lg:col-start-3 lg:row-[3/5] lg:justify-end lg:px-8"
       style={{ ...glow("0% -10%"), ...shape("bento-card-cut-top-left.webp") }}
     >
@@ -306,6 +311,7 @@ const crops = [
   { x: 445, y: 150, zoom: 3.2 }, // Tallah: the turquoise bay
   { x: 965, y: 260, zoom: 3.2 }, // Qimam: the light beam
   { x: 130, y: 235, zoom: 2.4 }, // Tawaf: the colonnade and pilgrims
+  { x: 285, y: 345, zoom: 2.6 }, // EngoSoft: the learner with his laptop
 ];
 
 function cropProps(image: LiveProject["image"], { x, y, zoom }: (typeof crops)[number]) {
@@ -327,6 +333,7 @@ function cropProps(image: LiveProject["image"], { x, y, zoom }: (typeof crops)[n
 function LiveCountCard({ count, label, projects }: { count: number; label: string; projects: LiveProject[] }) {
   return (
     <div
+      data-yusi="live-count"
       className="bento-card flex min-h-[220px] flex-col items-center justify-center gap-5 px-8 pb-[30px] pt-[34px] lg:col-start-1 lg:row-start-3 lg:min-h-0"
       style={glow("214.9% -5.9%")}
     >
@@ -355,30 +362,11 @@ function LiveCountCard({ count, label, projects }: { count: number; label: strin
   );
 }
 
-function RtlCard({ value, label, description }: { value: string; label: string; description: string }) {
-  return (
-    <div
-      className="bento-card flex min-h-[211px] flex-col items-center justify-center px-8 pb-8 pt-[34px] lg:col-start-4 lg:row-start-2 lg:min-h-0"
-      style={glow("-41.2% 110%")}
-    >
-      <p className="sr-only">{description}</p>
-      <div aria-hidden className="flex flex-col items-center gap-6">
-        <span className="bento-figure bento-figure-violet">{value}</span>
-        <span className="relative flex h-10 items-center px-[19px] text-lg text-bento-label">
-          <span className="absolute inset-y-0 left-[5px] right-[5px] bg-[linear-gradient(90deg,rgb(178_148_255/0.1),rgb(79_43_172/0.2))]" />
-          <Asset src="/figma/bento-bracket.svg" width={10} height={40} className="absolute left-0 top-0" />
-          <Asset src="/figma/bento-bracket.svg" width={10} height={40} className="absolute right-0 top-0" />
-          <span className="relative">{label}</span>
-        </span>
-      </div>
-    </div>
-  );
-}
-
+/** Below lg it closes the grid on its own row, across both columns from sm. */
 function GithubCard({ label, href }: { label: string; href: string }) {
   return (
     <div
-      className="bento-card flex min-h-[164px] items-center justify-center p-8 lg:col-start-1 lg:row-start-4 lg:min-h-0"
+      className="bento-card flex min-h-[164px] items-center justify-center p-8 sm:col-span-2 lg:col-span-1 lg:col-start-1 lg:row-start-4 lg:min-h-0"
       style={glow("213.4% -151.2%")}
     >
       <div className="relative flex h-[72px] w-full max-w-[320px] rounded-full bg-[rgb(17_10_43/0.25)] p-2 shadow-[0_1px_1px_rgb(255_255_255/0.07),inset_0_1px_3px_rgb(1_5_30/0.5)]">
@@ -394,28 +382,6 @@ function GithubCard({ label, href }: { label: string; href: string }) {
           {label}
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
-      </div>
-    </div>
-  );
-}
-
-/** The design's toggle, as decoration only: nothing to switch, the orb moves on its own. */
-function ToggleCard() {
-  return (
-    <div
-      className="bento-card flex min-h-[157px] items-center justify-center lg:col-start-4 lg:row-start-1 lg:min-h-0"
-      style={glow("-10.3% 113.9%")}
-    >
-      <div
-        aria-hidden
-        className="flex items-center gap-1 rounded-full border border-[rgb(91_75_137/0.45)] bg-black/15 p-2 shadow-[inset_0_0_23.6px_rgb(0_0_0/0.3)]"
-      >
-        <span className="bento-button bento-button-knob grid size-14 place-items-center drop-shadow-[0_0_13px_rgb(0_0_0/0.2)] after:hidden">
-          <span className="relative size-6">
-            <Asset src="/figma/bento-icon-stars.svg" width={26.7491} height={27.0758} className="absolute left-[-1.82px] top-[-2.42px]" />
-          </span>
-        </span>
-        <span className="size-14" />
       </div>
     </div>
   );

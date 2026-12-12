@@ -1,5 +1,7 @@
 import { ContactSection } from "@/components/sections/contact";
+import { Craft } from "@/components/sections/craft";
 import { Hero } from "@/components/sections/hero";
+import { Intro } from "@/components/sections/intro";
 import { ProjectsSection } from "@/components/sections/projects";
 import { StackSection } from "@/components/sections/stack";
 import { WorkSection } from "@/components/sections/work";
@@ -22,7 +24,9 @@ export default function Home() {
     <>
       <SiteHeader />
       <main>
+        <Intro />
         <Hero />
+        <Craft />
         <StackSection />
         <ProjectsSection />
         <WorkSection />

@@ -65,6 +65,152 @@
       translate: 0 0;
     }
   }
+
+  /* Intro (intro.tsx): the headline's lines rise out of a blur one after another, the rest fades up,
+     and a streak runs down the scroll cue's line. `backwards` keeps them hidden through their delays. */
+  --animate-intro-rise: intro-rise 1.4s cubic-bezier(0.16, 0.8, 0.2, 1) backwards;
+  --animate-intro-fade: intro-fade 1.1s cubic-bezier(0.25, 0.7, 0.25, 1) backwards;
+  --animate-scroll-cue: scroll-cue 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+
+  @keyframes intro-rise {
+    from {
+      opacity: 0;
+      translate: 0 0.35em;
+      filter: blur(16px);
+    }
+  }
+
+  @keyframes intro-fade {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
+
+  @keyframes scroll-cue {
+    0% {
+      translate: 0 -100%;
+    }
+    70%,
+    100% {
+      translate: 0 200%;
+    }
+  }
+
+  /* Hero speedometer (score-dial.tsx): the needle revs up to the score (--rev 1), wobbles there,
+     eases off, blips, and idles. Each stretch eases in and out, like a needle with some weight. */
+  --animate-rev: rev 9s infinite;
+
+  @keyframes rev {
+    0% {
+      --rev: 0.12;
+      animation-timing-function: cubic-bezier(0.6, 0, 0.25, 1);
+    }
+    17% {
+      --rev: 1.02;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+    }
+    22% {
+      --rev: 0.96;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+    }
+    27% {
+      --rev: 1;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+    }
+    40% {
+      --rev: 0.97;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+    }
+    56% {
+      --rev: 0.42;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+    }
+    64% {
+      --rev: 0.72;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+    }
+    72% {
+      --rev: 0.58;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+    }
+    88% {
+      --rev: 0.12;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+    }
+    94% {
+      --rev: 0.15;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+    }
+    100% {
+      --rev: 0.12;
+    }
+  }
+
+  /* Hero "5+" (progress-ring.tsx): held for 4.2s, then its digit wheel turns over once (10 digits
+     of 1.5em) and overshoots a touch as it lands, while the ring's lit half and pointer make one lap. */
+  --animate-odometer: odometer 6s infinite, odometer-blur 6s infinite;
+  --animate-odometer-lap: odometer-lap 6s infinite;
+  --animate-odometer-pop: odometer-pop 6s infinite;
+
+  @keyframes odometer {
+    0%,
+    70% {
+      translate: 0 0;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1.15);
+    }
+    100% {
+      translate: 0 -15em;
+    }
+  }
+
+  @keyframes odometer-lap {
+    0%,
+    70% {
+      rotate: 0deg;
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1.15);
+    }
+    100% {
+      rotate: 360deg;
+    }
+  }
+
+  @keyframes odometer-blur {
+    0%,
+    76% {
+      filter: blur(0);
+    }
+    85% {
+      filter: blur(1.4px);
+    }
+    94%,
+    100% {
+      filter: blur(0);
+    }
+  }
+
+  @keyframes odometer-pop {
+    0%,
+    92% {
+      scale: 1;
+      animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
+    }
+    97% {
+      scale: 1.15;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1);
+    }
+    100% {
+      scale: 1;
+    }
+  }
+}
+
+/* The speedometer's needle position, 0–1 (1 = the score). Registered so the `rev` keyframes can
+   ease it; at rest (reduced motion) the needle points at the score. */
+@property --rev {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
 }
 
 /*
@@ -75,6 +221,28 @@
 @custom-variant asleep {
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
     &:where([data-phase="asleep"]:not(:focus-within) *) {
+      @slot;
+    }
+  }
+}
+
+/*
+ * Entrances for copy further down the page, played when its section scrolls into view (LampCanvas sets
+ * data-reveal on the section). `reveal-waiting:` hides it until then; `revealed:` runs the animation.
+ * Without JavaScript the attribute is never set, so the copy is simply there; with reduced motion,
+ * nothing is hidden or animated.
+ */
+@custom-variant reveal-waiting {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    &:where([data-reveal="waiting"] *) {
+      @slot;
+    }
+  }
+}
+
+@custom-variant revealed {
+  @media (prefers-reduced-motion: no-preference) {
+    &:where([data-reveal="shown"] *) {
       @slot;
     }
   }
@@ -134,6 +302,36 @@
   }
   .text-gradient-globe {
     background-image: linear-gradient(159.87deg, #fff 30.4%, rgb(175 175 175 / 0) 89.18%);
+  }
+
+  /*
+   * Copy lit by the lamp in a section's scene (the intro, the creature). LampCanvas sets --lx/--ly (the
+   * lamp, from the section's top left), --lp (its power, 0-1) and, on each [data-lit] element, --ox/--oy
+   * (its own offset), so the glow sits on the lamp wherever it goes. Until the scene is up, or without
+   * it, a quiet fade.
+   */
+  .lamp-lit {
+    background-image: linear-gradient(100deg, #fff 25%, rgb(255 255 255 / 0.7) 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+  [data-light] .lamp-lit {
+    background-image: radial-gradient(
+      circle calc(120px + var(--lp, 1) * 620px) at calc(var(--lx, 50%) - var(--ox, 0px)) calc(var(--ly, 0px) - var(--oy, 0px)),
+      #fff 0%,
+      #dcecff 10%,
+      #9fc9ff 26%,
+      #aaa6f6 46%,
+      rgb(255 255 255 / 0.72) 100%
+    );
+  }
+
+  @media (forced-colors: active) {
+    .lamp-lit {
+      background: none;
+      color: CanvasText;
+    }
   }
 
   /* 1px gradient border drawn on an absolutely positioned overlay. */
@@ -257,7 +455,7 @@
     }
   }
 
-  /* Big gradient figures ("3", "RTL"). */
+  /* The big gradient figure (how many live sites). */
   .bento-figure {
     font-size: 62px;
     font-weight: 600;
@@ -269,9 +467,6 @@
   }
   .bento-figure-orange {
     background-image: linear-gradient(131.7deg, #ffb266 23.03%, #e9766f 75.73%, #c04350 130.68%);
-  }
-  .bento-figure-violet {
-    background-image: linear-gradient(90deg, #f5f1ff 5.56%, #6633ee 109.09%);
   }
 
   /* Round buttons: an orange or violet glow under the design's noise and button texture. */
@@ -305,18 +500,6 @@
     border-color: rgb(255 255 255 / 0.15);
     background: radial-gradient(66.7% 104% at 50% -42.8%, #bba5f4 0%, #8d6ce5 50%, #764fde 75%, #5f33d6 100%);
   }
-  .bento-button-knob {
-    background: radial-gradient(
-      circle 116px at 18% -40%,
-      #ffdaa3 0%,
-      #f0ac7f 23.39%,
-      #e27f5a 46.78%,
-      #c46549 60.09%,
-      #a64a38 73.39%,
-      #873027 86.7%,
-      #691616 100%
-    );
-  }
 
   @media (forced-colors: active) {
     .bento-figure {
@@ -327,21 +510,396 @@
 }
 
 /*
- * Cursor: a magic wand (mouse and trackpad only). Its hotspot is the glowing tip at (8, 8); over links
- * and buttons the tip's sparkle grows, so what's clickable still shows. The sparks it sheds are drawn by
- * <WandSparks>. The PNGs are the SVGs beside them rendered at 1x and 2x.
- * Outside any layer on purpose: that beats Tailwind's cursor utilities and the browser's hand on links.
+ * YuSi, the site guide (components/yusi). His box is fixed and moved with `translate` (--yusi-x/y,
+ * set by yusi.tsx), so going from one spot to another is one smooth swim. Inside the button, three
+ * wrappers lean him (--yusi-tilt), bob him, and mirror him (--yusi-face) so he faces the page.
+ * The parts of his SVG move with attributes on the box: data-state="swimming" kicks his legs,
+ * data-wave raises his arm, data-talking works his mouth; --look-x/y turn his eyes to the pointer.
  */
-@media (hover: hover) and (pointer: fine) {
-  :root,
-  :root * {
-    cursor: url("/cursor/wand.png") 8 8, default;
-    cursor: image-set(url("/cursor/wand.png") 1x, url("/cursor/wand@2x.png") 2x) 8 8, default;
+@layer components {
+  .yusi-root {
+    --yusi-w: 84px;
+    --yusi-h: 116px;
+    /* His mouth, from the top of the box: where tips point from. */
+    --yusi-mouth: 52px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 45;
+    width: var(--yusi-w);
+    height: var(--yusi-h);
+    /* Until he's placed: just off the right edge, so he swims in. */
+    translate: var(--yusi-x, calc(100vw + 24px)) var(--yusi-y, calc(100vh - var(--yusi-h) - 20px));
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      translate 1.2s cubic-bezier(0.45, 0.05, 0.25, 1),
+      opacity 0.4s ease;
+  }
+  .yusi-root[data-ready] {
+    opacity: 1;
+  }
+  .yusi-root[data-instant] {
+    transition: opacity 0.4s ease;
+  }
+  .yusi-root[data-hidden] {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.2s ease,
+      visibility 0s 0.2s;
   }
 
-  :root :is(a[href], button:not(:disabled), [role="button"], [role="tab"], summary, label[for]),
-  :root :is(a[href], button:not(:disabled), [role="button"], [role="tab"], summary, label[for]) * {
-    cursor: url("/cursor/wand-active.png") 8 8, pointer;
-    cursor: image-set(url("/cursor/wand-active.png") 1x, url("/cursor/wand-active@2x.png") 2x) 8 8, pointer;
+  @media (width < 40rem) {
+    .yusi-root {
+      --yusi-w: 60px;
+      --yusi-h: 83px;
+      --yusi-mouth: 37px;
+    }
+    /* The chat fills the screen on phones. */
+    .yusi-root[data-open] {
+      opacity: 0;
+      visibility: hidden;
+    }
   }
+
+  .yusi-button {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 28px;
+    cursor: pointer;
+    pointer-events: auto;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .yusi-button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .yusi-tilt,
+  .yusi-bob,
+  .yusi-flip {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  /* Tucked behind the edge, he leans in to peek at the page. */
+  .yusi-root[data-tucked] {
+    --yusi-peek: 9deg;
+  }
+  .yusi-root[data-tucked][data-side="right"] {
+    --yusi-peek: -9deg;
+  }
+  .yusi-tilt {
+    rotate: calc(var(--yusi-tilt, 0deg) + var(--yusi-peek, 0deg));
+    transform-origin: 50% 55%;
+    transition:
+      rotate 0.6s cubic-bezier(0.3, 0.7, 0.3, 1),
+      scale 0.25s cubic-bezier(0.3, 0.7, 0.3, 1.4);
+  }
+  .yusi-button:hover .yusi-tilt {
+    scale: 1.06;
+  }
+  .yusi-button:active .yusi-tilt {
+    scale: 0.96;
+  }
+  .yusi-bob {
+    animation: yusi-bob 3.4s ease-in-out infinite;
+  }
+  .yusi-flip {
+    scale: var(--yusi-face, 1) 1;
+    transition: scale 0.35s cubic-bezier(0.3, 0.7, 0.3, 1);
+  }
+
+  /* The SVG's parts. Origins are in its own units (the viewBox). */
+  .yusi-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .ys-hair-back {
+    transform-origin: 60px 30px;
+    animation: ys-sway 4.6s ease-in-out infinite;
+  }
+  .ys-hair-front {
+    transform-origin: 60px 40px;
+    animation: ys-sway-small 4.6s ease-in-out infinite;
+  }
+  .ys-look {
+    translate: calc(var(--look-x, 0) * 1px) calc(var(--look-y, 0) * 1px);
+    transition: translate 0.3s ease-out;
+  }
+  .ys-eye {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: ys-blink 5.2s infinite;
+  }
+  .ys-arm-wave {
+    transform-origin: 43px 89px;
+  }
+  [data-wave] .ys-arm-wave {
+    animation: ys-wave 1.8s ease-in-out;
+  }
+  .ys-leg-l {
+    transform-origin: 51.5px 105px;
+  }
+  .ys-leg-r {
+    transform-origin: 68.5px 105px;
+  }
+  .yusi-root[data-state="swimming"] .ys-leg-l {
+    animation: ys-kick 0.42s ease-in-out infinite alternate;
+  }
+  .yusi-root[data-state="swimming"] .ys-leg-r {
+    animation: ys-kick 0.42s ease-in-out infinite alternate-reverse;
+  }
+  .ys-mouth-open {
+    opacity: 0;
+  }
+  [data-talking] .ys-mouth-open {
+    animation: ys-mouth-open 0.36s infinite;
+  }
+  [data-talking] .ys-mouth-closed {
+    animation: ys-mouth-closed 0.36s infinite;
+  }
+  .ys-glow {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: ys-glow 2.8s ease-in-out infinite;
+  }
+  [data-talking] .ys-glow {
+    animation-duration: 0.9s;
+  }
+  .ys-bubble {
+    opacity: 0;
+    animation: ys-rise 4.5s ease-in infinite;
+  }
+  .yusi-root[data-state="swimming"] .ys-bubble {
+    animation-duration: 1.6s;
+  }
+
+  /* What he says: a chat bubble beside him, its bottom at his mouth, pointing at him. */
+  .yusi-tip {
+    position: absolute;
+    bottom: calc(100% - var(--yusi-mouth));
+    width: max-content;
+    max-width: min(300px, calc(100vw - var(--yusi-w) - 44px));
+    padding: 10px 34px 12px 14px;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: 18px;
+    background: rgb(12 14 28 / 0.88);
+    box-shadow:
+      var(--shadow-card),
+      inset 0 1px 0 rgb(255 255 255 / 0.06);
+    backdrop-filter: blur(14px);
+    color: var(--color-fg);
+    font-size: 13px;
+    line-height: 1.45;
+    pointer-events: auto;
+    animation: yusi-tip-in 0.28s cubic-bezier(0.2, 0.8, 0.25, 1.15);
+  }
+  .yusi-root[data-side="right"] .yusi-tip {
+    right: calc(100% + 4px);
+    border-bottom-right-radius: 6px;
+    transform-origin: 100% 100%;
+  }
+  .yusi-root[data-side="left"] .yusi-tip {
+    left: calc(100% + 4px);
+    border-bottom-left-radius: 6px;
+    transform-origin: 0 100%;
+  }
+
+  /* The chat window. */
+  .yusi-panel {
+    animation: yusi-panel-in 0.32s cubic-bezier(0.2, 0.8, 0.25, 1);
+  }
+  .yusi-typing-dot {
+    animation: yusi-typing 1.2s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .yusi-root {
+      transition: opacity 0.2s ease;
+    }
+    .yusi-root,
+    .yusi-root *,
+    .yusi-panel,
+    .yusi-panel * {
+      animation: none !important;
+    }
+    .yusi-tilt,
+    .yusi-flip,
+    .ys-look {
+      transition: none;
+    }
+    .yusi-tilt {
+      rotate: none;
+    }
+  }
+
+  @media print {
+    #yusi {
+      display: none;
+    }
+  }
+}
+
+@keyframes yusi-bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -6px;
+  }
+}
+
+@keyframes ys-sway {
+  0%,
+  100% {
+    rotate: -2deg;
+  }
+  50% {
+    rotate: 2deg;
+  }
+}
+
+@keyframes ys-sway-small {
+  0%,
+  100% {
+    rotate: -0.8deg;
+  }
+  50% {
+    rotate: 0.8deg;
+  }
+}
+
+@keyframes ys-blink {
+  0%,
+  92%,
+  100% {
+    scale: 1 1;
+  }
+  95% {
+    scale: 1 0.1;
+  }
+}
+
+/* The free arm swings up beside his head and waves three times. */
+@keyframes ys-wave {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  20% {
+    rotate: 120deg;
+  }
+  34% {
+    rotate: 98deg;
+  }
+  48% {
+    rotate: 122deg;
+  }
+  62% {
+    rotate: 98deg;
+  }
+  76% {
+    rotate: 118deg;
+  }
+}
+
+@keyframes ys-kick {
+  from {
+    rotate: -9deg;
+  }
+  to {
+    rotate: 9deg;
+  }
+}
+
+@keyframes ys-mouth-open {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes ys-mouth-closed {
+  0%,
+  49% {
+    opacity: 0;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes ys-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+    scale: 0.85;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.1;
+  }
+}
+
+@keyframes ys-rise {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 3px -46px;
+  }
+}
+
+@keyframes yusi-tip-in {
+  from {
+    opacity: 0;
+    scale: 0.92;
+    translate: 0 6px;
+  }
+}
+
+@keyframes yusi-panel-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 14px;
+  }
+}
+
+@keyframes yusi-typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    translate: 0 0;
+  }
+  30% {
+    opacity: 1;
+    translate: 0 -3px;
+  }
+}
+
+/*
+ * Endless animations stop while scrolled away: <PauseOffscreen> marks itself data-offscreen then.
+ * Outside any layer on purpose, so it beats the `animation` shorthand of Tailwind's animate-* utilities.
+ */
+[data-offscreen],
+[data-offscreen] * {
+  animation-play-state: paused;
 }
