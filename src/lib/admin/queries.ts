@@ -206,7 +206,7 @@ export async function getVisit(id: string) {
   const [visit] = await sql<VisitRow>(`select ${visitColumns} from visits v where v.id = $1`, [id]);
   if (!visit) return null;
   const [events, others] = await Promise.all([
-    sql<EventRow>(`select id::text, at, type, name, data from events where visit_id = $1 order by at, id`, [id]),
+    sql<EventRow>(`select id::text, at, type, name, data from events where visit_id = $1 order by at, type <> 'page', id`, [id]),
     sql<{ id: string; started_at: Date; active_seconds: number }>(
       `select id, started_at, active_seconds from visits where visitor_id = $1 and id <> $2 order by started_at desc limit 20`,
       [visit.visitor_id, id],

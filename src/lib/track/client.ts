@@ -99,6 +99,10 @@ let sentActive = 0;
 let visibleSince = 0;
 let timer = 0;
 let cleanups: (() => void)[] = [];
+let lastStamp = 0;
+
+/** Now, but always after the previous event, so events that happen together keep their order. */
+const stamp = () => (lastStamp = Math.max(Date.now(), lastStamp + 1));
 
 const newId = () => {
   try {
@@ -165,7 +169,7 @@ function sendAnonymous() {
 /** Records an action in the current visit; does nothing unless the visitor allowed recording. */
 export function track(event: NewEvent) {
   if (!recording || !visit) return;
-  queue.push({ ...event, at: Date.now() });
+  queue.push({ ...event, at: stamp() });
   touch();
 }
 
@@ -177,7 +181,7 @@ function touch() {
     flush(true);
     visit = { id: newId(), last: now, sections: [], depths: [], active: 0, scroll: 0 };
     sentActive = 0;
-    queue.unshift({ type: "page", name: location.pathname, at: now });
+    queue.unshift({ type: "page", name: location.pathname, at: stamp() });
   }
   visit.last = now;
   saveVisit();
@@ -317,7 +321,7 @@ function beginRecording() {
   sentActive = 0;
   visibleSince = document.visibilityState === "visible" ? Date.now() : 0;
   queue = [];
-  if (isNew) queue.push({ type: "page", name: location.pathname, at: Date.now() });
+  if (isNew) queue.push({ type: "page", name: location.pathname, at: stamp() });
   saveVisit();
   watch();
   // The first batch waits a moment for the client hints, then goes.

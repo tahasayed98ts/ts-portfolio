@@ -52,7 +52,7 @@ async function Visit({ params }: { params: PageProps<"/admin/visits/[id]">["para
     ["IP address", v.ip ?? "Unknown"],
     [
       "Location",
-      `${flag(v.country)} ${[v.city, v.region && v.region !== v.city ? v.region : null, countryName(v.country)].filter(Boolean).join(", ")}`,
+      `${flag(v.country)} ${[v.city, v.region && v.region.length > 3 && v.region !== v.city ? v.region : null, countryName(v.country)].filter(Boolean).join(", ")}`,
     ],
     ["Device", [deviceLabel[v.device_type ?? ""] ?? "Unknown", v.device_model].filter(Boolean).join(" · ")],
     ["Operating system", system(v)],
