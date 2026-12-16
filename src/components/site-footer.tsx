@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { PrivacyChoicesButton } from "@/components/analytics/tracker";
 import { Asset } from "@/components/ui/asset";
 import { Logo } from "@/components/ui/logo";
 import { SocialIcon } from "@/components/ui/social-icon";
@@ -78,7 +80,13 @@ export function SiteFooter() {
       </div>
 
       <div className="flex items-center justify-between gap-4 border-t border-line px-6 py-5 md:px-24">
-        <p className="text-[13px] leading-5 text-fg-secondary">{footer.copyright}</p>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px] leading-5 text-fg-secondary">
+          <p>{footer.copyright}</p>
+          <Link href="/privacy" className="outline-none transition-colors hover:text-fg focus-visible:ring-2 focus-visible:ring-accent">
+            Privacy
+          </Link>
+          <PrivacyChoicesButton className="outline-none transition-colors hover:text-fg focus-visible:ring-2 focus-visible:ring-accent" />
+        </div>
         <a
           href="#top"
           aria-label="Back to top"

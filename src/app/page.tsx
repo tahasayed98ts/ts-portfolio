@@ -7,6 +7,8 @@ import { StackSection } from "@/components/sections/stack";
 import { WorkSection } from "@/components/sections/work";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { Tracker } from "@/components/analytics/tracker";
+import { YuSi } from "@/components/yusi/yusi";
 import { contact, profile } from "@/content/site";
 
 /** Who the site is about, for search engines and AI answers (schema.org Person). */
@@ -33,6 +35,10 @@ export default function Home() {
         <ContactSection />
       </main>
       <SiteFooter />
+      {/* The site guide: floats beside the page, explains it, and opens a chat. */}
+      <YuSi />
+      {/* Records the visit, if the visitor allows it (see /privacy). */}
+      <Tracker />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c") }}

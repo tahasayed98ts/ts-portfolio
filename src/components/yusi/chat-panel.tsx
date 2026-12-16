@@ -22,7 +22,9 @@ import {
   type ChatStatus,
   type PendingQuestion,
 } from "@/lib/yusi/chat";
+import { track } from "@/lib/track/client";
 import { answerById, guidedReply, matchAnswer } from "@/lib/yusi/guided";
+import { useConsent } from "@/components/analytics/tracker";
 import { RichText } from "./rich-text";
 import { YuSiCharacter } from "./yusi-character";
 
@@ -106,6 +108,8 @@ export default function ChatPanel({
   const [busy, setBusy] = useState(false);
   const [talking, setTalking] = useState(false);
   const [ai, setAi] = useState<boolean | null>(aiStatus);
+  /** Chats are saved only for visitors who allowed recording. */
+  const saved = useConsent() === "yes";
   const compact = useSyncExternalStore(
     subscribeCompact,
     () => window.matchMedia(compactQuery).matches,
@@ -119,6 +123,8 @@ export default function ChatPanel({
   /** Follow new messages unless the visitor has scrolled up to read. */
   const stickRef = useRef(true);
   const talkRef = useRef(0);
+  /** The AI's last reply, as it ended, for the visit record. */
+  const replyRef = useRef("");
 
   useEffect(() => {
     messagesRef.current = messages;
@@ -216,10 +222,12 @@ export default function ChatPanel({
     setMessages(history);
 
     const answered = !extra.chip && ai !== false && (await streamReply(history, extra.context ?? getContext()));
+    if (answered) track({ type: "chat", question: clean, answer: replyRef.current, via: "ai" });
     if (!answered && aliveRef.current) {
       const reply = extra.chip
         ? answerById(extra.chip)
         : ((extra.topic ? matchAnswer(extra.topic) : null) ?? extra.fallback ?? guidedReply(clean));
+      track({ type: "chat", question: clean, answer: reply, via: "quick" });
       // A moment of "typing", so the answer doesn't snap in.
       await wait(450 + Math.min(700, reply.length * 3));
       if (!aliveRef.current) return;
@@ -284,6 +292,7 @@ export default function ChatPanel({
     cancelAnimationFrame(frame);
     if (!text.trim() || !aliveRef.current) return false;
     paint();
+    replyRef.current = text.trim();
     return true;
   }
 
@@ -518,8 +527,11 @@ export default function ChatPanel({
         <p className="mt-2 flex min-h-4 justify-between gap-3 px-1 text-[11px] leading-4 text-fg-tertiary">
           <span>
             {ai === true &&
-              "Replies come from Google Gemini and can be wrong. Google may review chats, so please don’t share personal info."}
-            {ai === false && "Quick answers from Taha’s site. For anything else, message Taha on WhatsApp."}
+              (saved
+                ? "Replies come from Google Gemini and can be wrong. Chats are saved for Taha, and Google may review them, so please don’t share personal info."
+                : "Replies come from Google Gemini and can be wrong. Google may review chats, so please don’t share personal info.")}
+            {ai === false &&
+              `Quick answers from Taha’s site.${saved ? " Chats are saved for Taha." : ""} For anything else, message Taha on WhatsApp.`}
           </span>
           {draft.length > chatLimits.messageChars - 100 && (
             <span className="shrink-0 tabular-nums">
